@@ -121,6 +121,7 @@ dependencies:
   - name: methods/ss_stacas
   - name: methods/stacas
   - name: methods/uce
+  - name: methods/observer_algebra
   # metrics
   - name: metrics/asw_batch
   - name: metrics/asw_label

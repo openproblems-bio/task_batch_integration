@@ -1,0 +1,14 @@
+name = "openproblems_batch_integration"
+mode = "calibrate"
+enforce_raw_data = true
+
+[observer_specs.GenePanel]
+unit = "log1p"
+scale_policy = "isotropic"
+exposure = "cp10k"
+description = "Disjoint raw count gene panel (layers['counts'], max_dim=None)"
+
+[openproblems]
+n_panels = 3
+n_iter = 35
+use_batch = true

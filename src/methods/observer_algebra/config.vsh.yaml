@@ -1,0 +1,78 @@
+__merge__: /src/api/comp_method.yaml
+
+name: observer_algebra
+label: Observer Algebra (MultiObserver)
+summary: Pure unsupervised Two-Level Laird-Ware MultiObserverCalculus across all raw count genes (zero sklearn, max_dim=None).
+description: |
+  Enforces the Raw-Data Axiom: drops all normalized/PCA/HVG-filtered variants (`layers['normalized']`,
+  `obsm['X_pca']`, `batch_hvg` gene dropping, count denoising) and reads 100% unmodified raw
+  `layers['counts']` across ALL genes directly (`max_dim=None`, zero HVG filtering, zero `1/std`
+  per-gene standardization, zero `sklearn`).
+  Partitions all raw genes into M=3 disjoint observers (`0::3`, `1::3`, `2::3`) via declarative
+  `project.toml` / `project.strict.toml` `Log1p('counts')` sensor units, fits closed-form Two-Level
+  Laird-Ware `MultiObserverCalculus(max_dim=None, groups=batch)` strictly unsupervised, and outputs
+  the Fisher + PoE Bures-Wasserstein aligned biological consensus state `obsm['X_emb']` (`calc.infer_aligned`, `method_types: [embedding]`).
+links:
+  repository: https://github.com/robertdbak/multiview
+  documentation: https://github.com/robertdbak/multiview/tree/main/code/packages/multiobserver
+references:
+  bibtex: |
+    @misc{bak2026imperfectviews,
+      title  = {Algebra for Imperfect Views},
+      author = {B{\k{a}}k, Robert},
+      year   = {2026},
+      url    = {https://github.com/robertdbak/multiview}
+    }
+info:
+  method_types: [embedding]
+  preferred_normalization: counts
+arguments:
+  - name: "--n_panels"
+    type: integer
+    default: 3
+    description: Number of disjoint non-overlapping raw gene observers (every raw gene used once).
+  - name: "--k_candidates"
+    type: integer
+    multiple: true
+    description: Optional candidate shared latent ranks K (empty selects K automatically via unbounded held-out LOO-R^2).
+  - name: "--n_iter"
+    type: integer
+    default: 35
+    description: Number of closed-form Two-Level Laird-Ware EM iterations.
+    info:
+      test_default: 5
+  - name: "--output_model"
+    type: string
+    default: ""
+    description: Optional path to save pure raw-unit `.npz` MultiObserverCalculus archive.
+  - name: "--profile"
+    type: string
+    choices: [best, strict]
+    default: best
+    description: Sensor-physics profile ('best' uses project.toml; 'strict' uses universal zero-peeking & strictly inductive project.strict.toml).
+  - name: "--device"
+    type: string
+    default: auto
+    description: Execution backend ('auto' dispatches to CUDA when available, pure NumPy on CPU).
+resources:
+  - type: python_script
+    path: script.py
+  - path: project.toml
+  - path: project.strict.toml
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: apt
+        packages:
+          - git
+      - type: python
+        upgrade: false
+        packages:
+          - "multiobserver @ git+https://github.com/robertdbak/multiview.git@main#subdirectory=code/packages/multiobserver"
+  - type: native
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

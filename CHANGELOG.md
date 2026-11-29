@@ -2,6 +2,9 @@
 
 ## New functionality
 
+
+* Add `methods/observer_algebra` (Observer Algebra / `multiobserver`): Unsupervised two-level Laird-Ware `MultiObserverCalculus` batch integration (`method_types: [embedding]`, Fisher + PoE Bures-aligned `obsm['X_emb']`).
+
 * Added `metrics/kbet_pg` and `metrics/kbet_pg_label` components (PR #52).
 * Add `methods/ss_stacas` new method (PR #59).
     - Add semi-supervised version of STACAS tool for integration of single-cell transcriptomics data. This functionality leverages partial or imperfect knowledge of cell identity to improve integration quality by preserving biological variation while correcting for batch effects.
