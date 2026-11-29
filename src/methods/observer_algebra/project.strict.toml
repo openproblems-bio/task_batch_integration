@@ -1,0 +1,15 @@
+name = "openproblems_batch_integration_strict"
+profile = "strict"
+mode = "calibrate"
+enforce_raw_data = true
+
+[observer_specs.GenePanel]
+unit = "log1p"
+scale_policy = "isotropic"
+exposure = "none"
+description = "Universal untouched raw count gene panel (Log1p, isotropic, exposure='none', max_dim=None)"
+
+[openproblems]
+n_panels = 3
+n_iter = 35
+use_batch = true

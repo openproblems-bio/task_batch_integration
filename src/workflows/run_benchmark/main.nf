@@ -58,7 +58,8 @@ methods = [
   stacas,
   uce.run(
     args: [model: file("s3://openproblems-work/cache/uce-model-v5.zip")]
-  )
+  ),
+  observer_algebra
 ]
 
 // construct list of metrics
