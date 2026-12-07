@@ -13,6 +13,7 @@ methods = [
   embed_cell_types_jittered,
   no_integration,
   no_integration_batch,
+  no_integration_feature,
   shuffle_integration,
   shuffle_integration_by_batch,
   shuffle_integration_by_cell_type,

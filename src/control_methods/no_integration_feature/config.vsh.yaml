@@ -1,0 +1,26 @@
+__merge__: /src/api/comp_control_method.yaml
+name: no_integration_feature
+label: No integration (feature)
+summary: The normalized expression matrix is returned unmodified as the corrected feature matrix
+description: |
+  Negative control for feature-output methods. The normalized expression
+  matrix is returned unmodified as the corrected counts, so no batch
+  correction is applied. The embedding and kNN graph are then computed from
+  this matrix during post-processing, as for any other feature-output method,
+  which gives an unintegrated reference for feature, embedding and graph
+  metrics.
+info:
+  method_types: [feature]
+  preferred_normalization: log_cp10k
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/read_anndata_partial.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

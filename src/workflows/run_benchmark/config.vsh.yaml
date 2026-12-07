@@ -84,6 +84,7 @@ dependencies:
   - name: control_methods/embed_cell_types_jittered
   - name: control_methods/no_integration
   - name: control_methods/no_integration_batch
+  - name: control_methods/no_integration_feature
   - name: control_methods/shuffle_integration
   - name: control_methods/shuffle_integration_by_batch
   - name: control_methods/shuffle_integration_by_cell_type
