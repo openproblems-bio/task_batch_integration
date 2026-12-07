@@ -23,6 +23,9 @@
 
 * Added `methods/era_combat_bbknn` component (PR #84).
 
+* Added `control_methods/no_integration_feature` component (#46).
+    - Negative control that returns the normalized expression matrix unmodified as `corrected_counts`, so feature metrics such as `hvg_overlap` have an unintegrated reference.
+
 * Added `metrics/cilisi` new metric component (PR #57).
     - ciLISI measures batch mixing in a cell type-aware manner by computing iLISI within each cell type and normalizing
         the scores between 0 and 1. Unlike iLISI, ciLISI preserves sensitivity to biological variance and avoids favoring
