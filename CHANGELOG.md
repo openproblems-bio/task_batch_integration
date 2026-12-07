@@ -23,7 +23,7 @@
 
 * Added `methods/era_combat_bbknn` component (PR #84).
 
-* Added `control_methods/no_integration_feature` component (#46).
+* Added `control_methods/no_integration_feature` component (PR #122).
     - Negative control that returns the normalized expression matrix unmodified as `corrected_counts`, so feature metrics such as `hvg_overlap` have an unintegrated reference.
 
 * Added `metrics/cilisi` new metric component (PR #57).
