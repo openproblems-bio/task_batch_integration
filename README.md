@@ -66,6 +66,7 @@ extensive benchmark of single-cell data integration methods.
 | Wendao Liu         | contributor        | liuwd15          | 0000-0002-5124-9338 |
 | Maximilien Colange | contributor        | EpigeneMax       | 0000-0003-4769-3302 |
 | Cory McLean        | contributor        | cmclean          | 0000-0001-9928-8216 |
+| Daniel Carlander   | contributor        | danicrg          | 0000-0002-3425-0222 |
 
 ## API
 
