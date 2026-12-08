@@ -14,14 +14,63 @@ from huggingface_hub import hf_hub_download
 par = {
     "input": "resources_test/task_batch_integration/cxg_immune_cell_atlas/dataset.h5ad",
     "output": "output.h5ad",
-    "model": "gf-12L-95M-i4096",
+    "model": "Geneformer-V2-104M",
+    "emb_mode": "cell",
+    "forward_batch_size": 100,
 }
 meta = {"name": "geneformer"}
 ## VIASH END
 
-# upstream reorganised the repo for Geneformer V2 and dropped the gc95M dictionaries and the
-# gf-*-i4096 model directories from main -- pin the last revision that still has them
-GENEFORMER_REVISION = "42dbf0ae41244b93f1c3735fa393a966ffe64dfa"
+# Upstream reorganised the repo for Geneformer V2 on 2025-06-18: the gf-*-i4096 model
+# directories were dropped from main and the gc95M dictionaries were renamed to gc104M
+# (the files are byte-identical). Pin each model to a revision that has it, so a future
+# reshuffle on main can't break the method again.
+REVISION_V1_LAYOUT = "42dbf0ae41244b93f1c3735fa393a966ffe64dfa"  # 2025-06-13
+REVISION_V2_LAYOUT = "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5"  # 2026-09-12
+
+DICTIONARIES_30M = {"subfolder": "geneformer/gene_dictionaries_30m", "suffix": "gc30M"}
+DICTIONARIES_95M = {"subfolder": "geneformer", "suffix": "gc95M"}
+DICTIONARIES_104M = {"subfolder": "geneformer", "suffix": "gc104M"}
+
+# special_token: whether the model was trained with CLS and EOS tokens
+MODELS = {
+    "Geneformer-V2-104M": {
+        "revision": REVISION_V2_LAYOUT,
+        "input_size": 4096,
+        "special_token": True,
+        "dictionaries": DICTIONARIES_104M,
+    },
+    "Geneformer-V2-316M": {
+        "revision": REVISION_V2_LAYOUT,
+        "input_size": 4096,
+        "special_token": True,
+        "dictionaries": DICTIONARIES_104M,
+    },
+    "gf-6L-30M-i2048": {
+        "revision": REVISION_V1_LAYOUT,
+        "input_size": 2048,
+        "special_token": False,
+        "dictionaries": DICTIONARIES_30M,
+    },
+    "gf-12L-30M-i2048": {
+        "revision": REVISION_V1_LAYOUT,
+        "input_size": 2048,
+        "special_token": False,
+        "dictionaries": DICTIONARIES_30M,
+    },
+    "gf-12L-95M-i4096": {
+        "revision": REVISION_V1_LAYOUT,
+        "input_size": 4096,
+        "special_token": True,
+        "dictionaries": DICTIONARIES_95M,
+    },
+    "gf-20L-95M-i4096": {
+        "revision": REVISION_V1_LAYOUT,
+        "input_size": 4096,
+        "special_token": True,
+        "dictionaries": DICTIONARIES_95M,
+    },
+}
 
 n_processors = os.cpu_count()
 
@@ -47,48 +96,29 @@ if not is_ensembl:
     )
 
 print(f">>> Getting settings for model '{par['model']}'...", flush=True)
-model_split = par["model"].split("-")
-model_details = {
-    "layers": model_split[1],
-    "dataset": model_split[2],
-    "input_size": int(model_split[3][1:]),
-}
+model_details = MODELS[par["model"]]
 print(model_details, flush=True)
 
-print(">>> Getting model dictionary files...", flush=True)
-if model_details["dataset"] == "95M":
-    dictionaries_subfolder = "geneformer"
-elif model_details["dataset"] == "30M":
-    dictionaries_subfolder = "geneformer/gene_dictionaries_30m"
-else:
-    raise ValueError(f"Invalid model dataset: {model_details['dataset']}")
-print(f"Dictionaries subfolder: '{dictionaries_subfolder}'")
+if par["emb_mode"] == "cls" and not model_details["special_token"]:
+    raise ValueError(
+        f"emb_mode 'cls' needs a model with a CLS token, which '{par['model']}' does not have"
+    )
 
+print(">>> Getting model dictionary files...", flush=True)
+dictionaries = model_details["dictionaries"]
 dictionary_files = {
-    "ensembl_mapping": hf_hub_download(
+    key: hf_hub_download(
         repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"ensembl_mapping_dict_gc{model_details['dataset']}.pkl",
-        revision=GENEFORMER_REVISION,
-    ),
-    "gene_median": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_median_dictionary_gc{model_details['dataset']}.pkl",
-        revision=GENEFORMER_REVISION,
-    ),
-    "gene_name_id": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_name_id_dict_gc{model_details['dataset']}.pkl",
-        revision=GENEFORMER_REVISION,
-    ),
-    "token": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"token_dictionary_gc{model_details['dataset']}.pkl",
-        revision=GENEFORMER_REVISION,
-    ),
+        subfolder=dictionaries["subfolder"],
+        filename=f"{prefix}_{dictionaries['suffix']}.pkl",
+        revision=model_details["revision"],
+    )
+    for key, prefix in {
+        "ensembl_mapping": "ensembl_mapping_dict",
+        "gene_median": "gene_median_dictionary",
+        "gene_name_id": "gene_name_id_dict",
+        "token": "token_dictionary",
+    }.items()
 }
 
 print(">>> Creating working directory...", flush=True)
@@ -126,8 +156,10 @@ def tryParallelFunction(fun, label):
 
 
 print(">>> Tokenizing data...", flush=True)
-special_token = model_details["dataset"] == "95M"
-print(f"Input size: {model_details['input_size']}, Special token: {special_token}")
+print(
+    f"Input size: {model_details['input_size']}, "
+    f"Special token: {model_details['special_token']}"
+)
 
 
 def tokenize_data(nproc):
@@ -135,7 +167,7 @@ def tokenize_data(nproc):
         custom_attr_name_dict={"cell_idx": "cell_idx"},
         nproc=nproc,
         model_input_size=model_details["input_size"],
-        special_token=special_token,
+        special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
         token_dictionary_file=dictionary_files["token"],
         gene_mapping_file=dictionary_files["ensembl_mapping"],
@@ -154,22 +186,23 @@ model_files = {
         repo_id="ctheodoris/Geneformer",
         subfolder=par["model"],
         filename="model.safetensors",
-        revision=GENEFORMER_REVISION,
+        revision=model_details["revision"],
     ),
     "config": hf_hub_download(
         repo_id="ctheodoris/Geneformer",
         subfolder=par["model"],
         filename="config.json",
-        revision=GENEFORMER_REVISION,
+        revision=model_details["revision"],
     ),
 }
 model_dir = os.path.dirname(model_files["model"])
 
 print(">>> Extracting embeddings...", flush=True)
 embedder = EmbExtractor(
-    emb_mode="cell",
+    emb_mode=par["emb_mode"],
     max_ncells=None,
     emb_label=["cell_idx"],
+    forward_batch_size=par["forward_batch_size"],
     token_dictionary_file=dictionary_files["token"],
 )
 embedder.extract_embs(

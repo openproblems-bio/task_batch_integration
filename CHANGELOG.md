@@ -36,6 +36,10 @@
 * Added ComBat-Seq method (PR #55).
 * Added `methods/scmerge2` component (PR #63).
 * Added `metrics/ksim` component, reporting the `ksim_mean` and `ksim_accept_rate` metrics (PR #75).
+* Added the Geneformer V2 models (`Geneformer-V2-104M`, `Geneformer-V2-316M`) to `methods/geneformer`,
+    and made `Geneformer-V2-104M` the default (#110).
+    - Each model is pinned to a Hugging Face revision that has it, so the V1 models keep loading from `42dbf0ae`.
+    - New `--emb_mode` (`cell` or `cls`) and `--forward_batch_size` arguments, with the previous behaviour as default.
 
 ## Minor changes
 
