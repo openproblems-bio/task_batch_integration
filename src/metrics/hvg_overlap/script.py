@@ -40,7 +40,7 @@ for adata_batch in adata_list:
     sc.pp.filter_genes(adata_batch, min_cells=1)
     n_hvg_tmp = np.minimum(500, int(0.5 * adata_batch.n_vars))
     if n_hvg_tmp < 500:
-        batch = adata_batch.obs["batch"][0]
+        batch = adata_batch.obs["batch"].iloc[0]
         print(
             f"Batch '{batch}' has insufficient genes (0.5 * {adata_batch.n_vars} < 500) and will be skipped",
             flush=True,
