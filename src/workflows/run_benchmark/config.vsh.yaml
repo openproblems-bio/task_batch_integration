@@ -111,6 +111,7 @@ dependencies:
   - name: methods/scanorama
   - name: methods/scanvi
   - name: methods/scmerge2
+  - name: methods/scfoundation
   - name: methods/scgpt_finetuned
   - name: methods/scgpt_zeroshot
   - name: methods/scimilarity
