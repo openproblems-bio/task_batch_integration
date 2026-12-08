@@ -73,9 +73,9 @@
     name, so both axes ended up permuted with respect to the `obs` and `var` they were labelled with. This affected
     every metric, not just `hvg_overlap`.
 * Fix `methods/mnnpy` scrambling its output: `mnn_correct` returns the cells grouped by batch, but the result was
-    labelled with the input `obs` in its original order, so the corrected counts ended up on the wrong cells.
+    labelled with the input `obs` in its original order, so the corrected counts ended up on the wrong cells (PR #133).
 * Fix `methods/stacas` and `methods/ss_stacas` scrambling their embedding: STACAS merges the per-batch objects, so
-    the PCA rows come back grouped by batch, and R `anndata` stores `obsm` by position without checking row names.
+    the PCA rows come back grouped by batch, and R `anndata` stores `obsm` by position without checking row names (PR #133).
 * Fix `methods/geneformer` failing to build: pip's `--filter=blob:none` clone of the huggingface repo no longer works,
     so clone it ourselves. Also needs `transformers<5`, which still has `SpecialTokensMixin`.
 * Fix `methods/cellplm` failing to build: drop the pytorch base image's broken `/usr/local/bin/cmake` shim, which
