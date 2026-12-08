@@ -1,0 +1,71 @@
+__merge__: /src/api/comp_method.yaml
+
+name: harmony_eb_graph
+label: HarmonyEB-Graph
+summary: "Biological-covariate Empirical-Bayes gene correction, linear batch-orthogonalized Harmony embedding, and distance-gated fuzzy batch-balanced kNN graph."
+description: |
+  HarmonyEB-Graph is a strictly unsupervised tri-output (`[feature, embedding, graph]`) batch
+  integration method designed to jointly optimize batch removal and biological conservation:
+  1. Iterative maximum-diversity cosine soft-cluster alignment (Harmony-style mixture-of-experts
+     ridge correction) in L2-normalized SVD space yields batch-invariant soft biological
+     responsibilities `R` without requiring cell type labels.
+  2. Biological-covariate-conditioned Empirical-Bayes gene-space adjustment (`corrected_counts`)
+     estimates gene-level additive batch shifts and shrunk variance ratios strictly after
+     projecting out soft biological state `R`, mitigating ComBat's Simpson's paradox on
+     imbalanced batches while preserving HVG overlap and cell-cycle variation.
+  3. Re-aligned SVD + Harmony embedding followed by exact linear batch-mean orthogonalization
+     (`X_emb`) drives linear batch variance (`PCR`) to zero while retaining biological structure.
+  4. Distance-gated fuzzy batch-balanced cosine kNN graph (`connectivities`, `distances`) uses
+     adaptive local-sigma fuzzy simplicial weights with an intra-batch distance gate that mixes
+     shared populations across batches (`iLISI`, `graph_connectivity`) while protecting
+     batch-specific isolated cell types (`isolated_label_f1`, `cLISI`, `NMI`, `ARI`).
+
+references:
+  bibtex: |
+    @misc{zhang2026harmonyebgraph,
+      author = {Zhang, Zhiwen},
+      title = {HarmonyEB-Graph: Unsupervised Biological-Covariate Empirical-Bayes and Distance-Gated Fuzzy Batch Integration},
+      year = {2026},
+      url = {https://github.com/zzhiwen168/sc-openbench}
+    }
+
+links:
+  repository: https://github.com/zzhiwen168/sc-openbench
+  documentation: https://github.com/zzhiwen168/sc-openbench
+
+info:
+  method_types: [feature, embedding, graph]
+  preferred_normalization: log_cp10k
+
+arguments:
+  - name: "--n_pcs"
+    type: integer
+    default: 50
+    description: "Number of SVD components for latent alignment and output embedding."
+  - name: "--theta"
+    type: double
+    default: 2.0
+    description: "Maximum-diversity clustering batch penalty parameter."
+  - name: "--k_neighbors"
+    type: integer
+    default: 30
+    description: "Number of nearest neighbors retained per cell in the batch-balanced fuzzy graph."
+  - name: "--seed"
+    type: integer
+    default: 0
+    description: "Random seed for deterministic SVD and soft-cluster initialization."
+
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/read_anndata_partial.py
+
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

@@ -2,6 +2,7 @@
 
 ## New functionality
 
+* Added `methods/harmony_eb_graph` component: unsupervised tri-output (`[feature, embedding, graph]`) biological-covariate Empirical-Bayes gene correction, linear batch-orthogonalized Harmony embedding, and distance-gated fuzzy batch-balanced cosine kNN graph.
 * Added `metrics/kbet_pg` and `metrics/kbet_pg_label` components (PR #52).
 * Add `methods/ss_stacas` new method (PR #59).
     - Add semi-supervised version of STACAS tool for integration of single-cell transcriptomics data. This functionality leverages partial or imperfect knowledge of cell identity to improve integration quality by preserving biological variation while correcting for batch effects.
