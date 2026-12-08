@@ -74,7 +74,8 @@
     every metric, not just `hvg_overlap`.
 * Fix `methods/geneformer` writing a scrambled embedding. Geneformer sorts cells by length before embedding them, so
     the rows came back in a different order from `obs`, and the CSV index was read in as an extra first dimension
-    holding the row number. Cells now carry their position through tokenization and are put back in input order.
+    holding the row number. Cells now carry their position through tokenization and are put back in input order
+    (PR #130).
 * Fix `methods/geneformer` failing to build: pip's `--filter=blob:none` clone of the huggingface repo no longer works,
     so clone it ourselves. Also needs `transformers<5`, which still has `SpecialTokensMixin`.
 * Fix `methods/cellplm` failing to build: drop the pytorch base image's broken `/usr/local/bin/cmake` shim, which
