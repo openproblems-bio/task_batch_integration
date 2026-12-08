@@ -36,6 +36,10 @@
 * Added ComBat-Seq method (PR #55).
 * Added `methods/scmerge2` component (PR #63).
 * Added `metrics/ksim` component, reporting the `ksim_mean` and `ksim_accept_rate` metrics (PR #75).
+* Added the Geneformer V2 models (`Geneformer-V2-104M`, `Geneformer-V2-316M`) to `methods/geneformer`,
+    and made `Geneformer-V2-104M` the default (PR #131, #110).
+    - Each model is pinned to a Hugging Face revision that has it, so the V1 models keep loading from `42dbf0ae`.
+    - New `--emb_mode` (`cell` or `cls`) and `--forward_batch_size` arguments, with the previous behaviour as default.
 
 ## Minor changes
 
@@ -72,6 +76,10 @@
 * Fix `methods/scanorama` scrambling its output: scanorama returns one object per batch with the genes sorted by
     name, so both axes ended up permuted with respect to the `obs` and `var` they were labelled with. This affected
     every metric, not just `hvg_overlap`.
+* Fix `methods/geneformer` writing a scrambled embedding. Geneformer sorts cells by length before embedding them, so
+    the rows came back in a different order from `obs`, and the CSV index was read in as an extra first dimension
+    holding the row number. Cells now carry their position through tokenization and are put back in input order
+    (PR #130).
 * Fix `methods/geneformer` failing to build: pip's `--filter=blob:none` clone of the huggingface repo no longer works,
     so clone it ourselves. Also needs `transformers<5`, which still has `SpecialTokensMixin`.
 * Fix `methods/cellplm` failing to build: drop the pytorch base image's broken `/usr/local/bin/cmake` shim, which
