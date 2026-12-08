@@ -41,6 +41,7 @@ methods = [
   scanorama,
   scanvi,
   scmerge2,
+  scfoundation,
   scgpt_finetuned.run(
     args: [model: file("s3://openproblems-work/cache/scGPT_human.zip")]
   ),

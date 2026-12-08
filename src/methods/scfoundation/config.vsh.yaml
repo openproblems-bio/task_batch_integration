@@ -1,0 +1,72 @@
+__merge__: /src/api/base_method.yaml
+
+name: scfoundation
+
+label: scFoundation
+
+summary: "Cell embeddings from scFoundation, a 100M-parameter foundation model pre-trained on 50M human cells."
+
+description: |
+  scFoundation is a large-scale foundation model for single-cell transcriptomics based on the
+  xTrimoGene architecture. It was pre-trained with a read-depth-aware masked-gene objective on over
+  50 million human single-cell transcriptomes, covering a fixed vocabulary of 19,264 protein-coding
+  and common mitochondrial genes.
+
+  This component uses the pre-trained model zero-shot: raw counts are mapped onto the model's gene
+  vocabulary by gene symbol, normalised and log-transformed as in the upstream `get_embedding.py`,
+  and passed through the encoder. The cell embedding concatenates the two read-depth tokens and the
+  max- and mean-pooled gene tokens (upstream `--output_type cell --pool_type all --version ce`).
+  The model is human only.
+references:
+  doi:
+    - 10.1038/s41592-024-02305-7
+links:
+  documentation: https://github.com/biomap-research/scFoundation/tree/main/model
+  repository: https://github.com/biomap-research/scFoundation
+
+info:
+  method_types: [embedding]
+  preferred_normalization: counts
+
+arguments:
+  - name: --model
+    type: file
+    description: |
+      Path to the scFoundation `models.ckpt` checkpoint. If not given, it is downloaded from the
+      `genbio-ai/scFoundation` Hugging Face repository at a pinned revision.
+    required: false
+  - name: --batch_size
+    type: integer
+    description: Number of cells passed through the encoder at once. Lower it if the GPU runs out of memory.
+    default: 16
+    min: 1
+
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/read_anndata_partial.py
+  - path: /src/utils/exit_codes.py
+
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        pypi:
+          - einops
+          - local-attention
+          - huggingface_hub
+      # scFoundation is not packaged; fetch only the model/ folder (inference code and gene
+      # vocabulary) at a pinned commit
+      - type: docker
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/biomap-research/scFoundation.git /opt/scFoundation && \
+            cd /opt/scFoundation && \
+            git sparse-checkout set model && \
+            git checkout 397631c495eddf9ad6644fc00c6ea8139e651245
+
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, midcpu, gpu]

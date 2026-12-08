@@ -36,6 +36,10 @@
 * Added ComBat-Seq method (PR #55).
 * Added `methods/scmerge2` component (PR #63).
 * Added `metrics/ksim` component, reporting the `ksim_mean` and `ksim_accept_rate` metrics (PR #75).
+* Added `methods/scfoundation` component (PR #126).
+    - Zero-shot cell embeddings from the scFoundation foundation model (human only). Weights default to the
+        `genbio-ai/scFoundation` Hugging Face mirror at a pinned revision; cells are embedded in batches, matching
+        the upstream one-cell-at-a-time `get_embedding.py` to float32 precision.
 
 ## Minor changes
 
