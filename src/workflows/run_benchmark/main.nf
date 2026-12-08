@@ -31,6 +31,7 @@ methods = [
   fadvi,
   geneformer,
   harmony,
+  harmony_eb_graph,
   harmonypy,
   liger,
   limma_removebatcheffect,

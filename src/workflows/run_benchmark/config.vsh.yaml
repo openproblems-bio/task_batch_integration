@@ -101,6 +101,7 @@ dependencies:
   - name: methods/fadvi
   - name: methods/geneformer
   - name: methods/harmony
+  - name: methods/harmony_eb_graph
   - name: methods/harmonypy
   - name: methods/liger
   - name: methods/limma_removebatcheffect
