@@ -43,6 +43,7 @@
 * Update scPRINT to better handle large datasets, including a new default model (PR #54)
 * Credit contributors missing from the authors list, and fix Martin Kim's orcid (PR #100).
 * Set Martin Kim's orcid, which was dropped in PR #100 because the value there was a copy of Kai Waldrant's (PR #114).
+* Add Daniel Carlander to the contributors list (PR #130).
 * Merge `methods/scanorama_correct` and `methods/scanorama_integrate` back into a single `methods/scanorama`
     component, reverting the split from PR #88. A single `correct_scanpy()` run returns both the corrected counts and
     the embedding.
@@ -72,6 +73,10 @@
 * Fix `methods/scanorama` scrambling its output: scanorama returns one object per batch with the genes sorted by
     name, so both axes ended up permuted with respect to the `obs` and `var` they were labelled with. This affected
     every metric, not just `hvg_overlap`.
+* Fix `methods/geneformer` writing a scrambled embedding. Geneformer sorts cells by length before embedding them, so
+    the rows came back in a different order from `obs`, and the CSV index was read in as an extra first dimension
+    holding the row number. Cells now carry their position through tokenization and are put back in input order
+    (PR #130).
 * Fix `methods/geneformer` failing to build: pip's `--filter=blob:none` clone of the huggingface repo no longer works,
     so clone it ourselves. Also needs `transformers<5`, which still has `SpecialTokensMixin`.
 * Fix `methods/cellplm` failing to build: drop the pytorch base image's broken `/usr/local/bin/cmake` shim, which

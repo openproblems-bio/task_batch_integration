@@ -104,6 +104,9 @@ print(f"Working directory: '{work_dir.name}'", flush=True)
 print(">>> Preparing data...", flush=True)
 adata.var["ensembl_id"] = adata.var_names
 adata.obs["n_counts"] = np.ravel(adata.X.sum(axis=1))
+# Geneformer sorts cells by length before embedding them, so carry each cell's position
+# through tokenization and embedding to restore the input order afterwards
+adata.obs["cell_idx"] = np.arange(adata.n_obs)
 adata.write_h5ad(os.path.join(input_dir, "input.h5ad"))
 print(adata)
 
@@ -129,6 +132,7 @@ print(f"Input size: {model_details['input_size']}, Special token: {special_token
 
 def tokenize_data(nproc):
     tokenizer = TranscriptomeTokenizer(
+        custom_attr_name_dict={"cell_idx": "cell_idx"},
         nproc=nproc,
         model_input_size=model_details["input_size"],
         special_token=special_token,
@@ -163,7 +167,10 @@ model_dir = os.path.dirname(model_files["model"])
 
 print(">>> Extracting embeddings...", flush=True)
 embedder = EmbExtractor(
-    emb_mode="cell", max_ncells=None, token_dictionary_file=dictionary_files["token"]
+    emb_mode="cell",
+    max_ncells=None,
+    emb_label=["cell_idx"],
+    token_dictionary_file=dictionary_files["token"],
 )
 embedder.extract_embs(
     model_dir,
@@ -171,7 +178,12 @@ embedder.extract_embs(
     embedding_dir,
     "embedding",
 )
-embedding = pd.read_csv(os.path.join(embedding_dir, "embedding.csv")).to_numpy()
+embedding_df = pd.read_csv(os.path.join(embedding_dir, "embedding.csv"), index_col=0)
+embedding_df = embedding_df.sort_values("cell_idx")
+assert np.array_equal(embedding_df["cell_idx"].to_numpy(), np.arange(adata.n_obs)), (
+    "Geneformer did not return exactly one embedding per input cell"
+)
+embedding = embedding_df.drop(columns="cell_idx").to_numpy()
 
 print(">>> Storing outputs...", flush=True)
 output = ad.AnnData(
