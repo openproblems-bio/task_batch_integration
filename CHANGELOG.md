@@ -88,6 +88,9 @@
 * Give `methods/fadvi` a `gpu` label. Without one it was scheduled on the CPU partition with no GPU attached, so it
     trained on the CPU and hit its walltime on every dataset.
 * Give `methods/scalex` a `midcpu` label instead of `lowcpu`. It is CPU-bound only because its engine has no CUDA.
+* Run `methods/scalex` on the GPU: move it to `openproblems/base_pytorch_nvidia:1` and give it a `gpu` label. It
+    already passes `gpu=0` and uses CUDA when available, but was always scheduled without a GPU, and timed out on
+    five of six datasets in the 2026-08-17 run (#105).
 * Split Scanorama into two methods/scores
     - Split Scanorama into embedding (integrate) and count-correction (correct) modes, instead of running both together.
         This makes clear what the reported score(s) are describing, and also corrects the misleadingly low score that
