@@ -40,7 +40,8 @@ output = ad.AnnData(
         'method_id': meta['name'],
     },
     layers={
-        'corrected_counts': corrected.X,
+        # mnn_correct returns the cells grouped by batch, so put them back in input order
+        'corrected_counts': corrected[adata.obs_names].X,
     }
 )
 

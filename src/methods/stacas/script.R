@@ -54,7 +54,8 @@ output <- anndata::AnnData(
   obs = adata$obs,
   var = adata$var,
   obsm = list(
-    X_emb = object_integrated@reductions$pca@cell.embeddings
+    # merging the per-batch objects groups the cells by batch, so put them back in input order
+    X_emb = Seurat::Embeddings(object_integrated, "pca")[rownames(adata$obs), ]
   )
 )
 
