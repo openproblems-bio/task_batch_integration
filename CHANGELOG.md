@@ -96,6 +96,9 @@
 * Remove jitter from the `embed_cell_types` control method, distinguishing its behavior from
     `embed_cell_types_jittered` (PR #102).
 
+* Fix `metrics/hvg_overlap` and `metrics/graph_connectivity` failing under pandas 3 (#121): use `.iloc[0]` in
+    `hvg_overlap`, and bound `pandas<3` in all scib-based metrics, since scib still calls `pd.value_counts`.
+
 # task_batch_integration 2.0.0
 
 A major update to the OpenProblems framework, switching from a Python-based framework to a Viash + Nextflow-based framework. This update features the same concepts as the previous version, but with a new implementation that is more flexible, scalable, and maintainable.

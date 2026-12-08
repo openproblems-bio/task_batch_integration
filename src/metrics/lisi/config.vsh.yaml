@@ -58,6 +58,7 @@ engines:
       - type: python
         pypi:
           - git+https://github.com/theislab/scib.git@v1.1.5
+          - pandas<3  # scib predates pandas 3, see #121
 runners:
   - type: executable
   - type: nextflow

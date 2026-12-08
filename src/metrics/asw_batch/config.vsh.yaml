@@ -46,6 +46,7 @@ engines:
       - type: python
         pypi:
           - scib==1.1.7
+          - pandas<3  # scib predates pandas 3, see #121
 runners:
   - type: executable
   - type: nextflow
