@@ -23,7 +23,7 @@ resources:
   - path: /src/utils/read_anndata_partial.py
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: openproblems/base_pytorch_nvidia:1
     setup:
       - type: python
         pypi:
@@ -33,4 +33,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [lowmem, midcpu, hightime]
+      label: [lowmem, midcpu, hightime, gpu]
