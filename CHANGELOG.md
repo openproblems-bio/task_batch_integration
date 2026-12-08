@@ -72,6 +72,9 @@
 * Fix `methods/scanorama` scrambling its output: scanorama returns one object per batch with the genes sorted by
     name, so both axes ended up permuted with respect to the `obs` and `var` they were labelled with. This affected
     every metric, not just `hvg_overlap`.
+* Fix `methods/geneformer` writing a scrambled embedding. Geneformer sorts cells by length before embedding them, so
+    the rows came back in a different order from `obs`, and the CSV index was read in as an extra first dimension
+    holding the row number. Cells now carry their position through tokenization and are put back in input order.
 * Fix `methods/geneformer` failing to build: pip's `--filter=blob:none` clone of the huggingface repo no longer works,
     so clone it ourselves. Also needs `transformers<5`, which still has `SpecialTokensMixin`.
 * Fix `methods/cellplm` failing to build: drop the pytorch base image's broken `/usr/local/bin/cmake` shim, which
