@@ -19,16 +19,28 @@ methods = [
   batchelor_fastmnn,
   batchelor_mnn_correct,
   bbknn,
+  cellplm.run(
+    args: [model: file("s3://openproblems-work/cache/cellplm-ckpt.zip")]
+  ),
   combat,
+  combat_seq,
+  condo,
+  density_adaptive,
+  drvi,
+  era_combat_bbknn,
+  fadvi,
   geneformer,
   harmony,
   harmonypy,
   liger,
+  limma_removebatcheffect,
   mnnpy,
   pyliger,
+  sca,
   scalex,
   scanorama,
   scanvi,
+  scmerge2,
   scgpt_finetuned.run(
     args: [model: file("s3://openproblems-work/cache/scGPT_human.zip")]
   ),
@@ -40,6 +52,10 @@ methods = [
   ),
   scprint,
   scvi,
+  seurat_cca,
+  seurat_rpca,
+  ss_stacas,
+  stacas,
   uce.run(
     args: [model: file("s3://openproblems-work/cache/uce-model-v5.zip")]
   )
@@ -49,7 +65,9 @@ methods = [
 metrics = [
   asw_batch,
   asw_label,
+  bras,
   cell_cycle_conservation,
+  cilisi,
   clustering_overlap,
   graph_connectivity,
   hvg_overlap,
@@ -58,6 +76,7 @@ metrics = [
   kbet,
   kbet_pg,
   kbet_pg_label,
+  ksim,
   lisi,
   pcr
 ]
