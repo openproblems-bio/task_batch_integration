@@ -138,6 +138,7 @@ dependencies:
   - name: metrics/ksim
   - name: metrics/lisi
   - name: metrics/pcr
+  - name: metrics/sbee
   # data processors
   - name: data_processors/process_integration
 

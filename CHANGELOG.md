@@ -2,7 +2,9 @@
 
 ## New functionality
 
-* Added `metrics/sbee` component (PR #97)
+* Added `metrics/sbee` component (PR #97).
+    - sBEE (single-cell Batch Effect Evaluator) scores batch mixing per cell within its cell type, combining
+        local neighbourhood batch composition and intra/inter-batch distances.
 * Added `metrics/kbet_pg` and `metrics/kbet_pg_label` components (PR #52).
 * Add `methods/ss_stacas` new method (PR #59).
     - Add semi-supervised version of STACAS tool for integration of single-cell transcriptomics data. This functionality leverages partial or imperfect knowledge of cell identity to improve integration quality by preserving biological variation while correcting for batch effects.

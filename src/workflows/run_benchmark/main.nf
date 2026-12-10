@@ -78,7 +78,8 @@ metrics = [
   kbet_pg_label,
   ksim,
   lisi,
-  pcr
+  pcr,
+  sbee
 ]
 
 workflow run_wf {

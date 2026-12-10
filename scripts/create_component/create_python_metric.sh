@@ -3,6 +3,6 @@
 set -e
 
 common/scripts/create_component \
-  --name sbee \
+  --name my_python_metric \
   --language python \
   --type metric

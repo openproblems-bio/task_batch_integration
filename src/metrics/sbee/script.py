@@ -59,20 +59,18 @@ def build_distribution(adata, dknn_df, celltypes_df, batches_df, dist_type="coun
     dist = pd.DataFrame(0, index=batches_df.index, columns=unique_batches, dtype=float)
 
     if dist_type == "global":
-        for b in unique_batches:
-            for idx, cell_id in enumerate(celltypes_neighbors_df.index):
-                cell_type = celltypes_df.iloc[idx]['cell_type']
-                dist.loc[cell_id, b] = adata[(adata.obs.batch == b) & (adata.obs.cell_type == cell_type)].shape[0]
-        return dist
+        counts = adata.obs.groupby(["cell_type", "batch"], observed=False).size().unstack(fill_value=0)
+        return counts.loc[celltypes_df["cell_type"].values, unique_batches].set_axis(batches_df.index).astype(float)
+
+    # For every cell at once: which of its first k_adjusted neighbours share its cell type
+    cell_types = celltypes_df["cell_type"].to_numpy()
+    k_adjusted = np.minimum(k, celltype_counts.loc[cell_types].to_numpy())
+    in_first_k = np.arange(k) < k_adjusted[:, None]
+    same_type = celltypes_neighbors_df.to_numpy() == cell_types[:, None]
+    neigh_batches = batches_neighbors_df.to_numpy()
 
     for b in unique_batches:
-        for idx, cell_id in enumerate(celltypes_neighbors_df.index):
-            cell_type = celltypes_df.iloc[idx]['cell_type']
-            k_adjusted = min(k, celltype_counts[cell_type])
-            neigh_celltypes = np.array(celltypes_neighbors_df.loc[cell_id].iloc[:k_adjusted])
-            neigh_batch_labels = np.array(batches_neighbors_df.loc[cell_id].iloc[:k_adjusted])
-            same_type_batch_mask = (neigh_celltypes == cell_type) & (neigh_batch_labels == b)
-            dist.loc[cell_id, b] = same_type_batch_mask.sum()
+        dist[b] = ((neigh_batches == b) & same_type & in_first_k).sum(axis=1).astype(float)
 
     return dist
 
@@ -86,7 +84,10 @@ def js_dist(scores, local_dist, global_dist):
     return scores
 
 
-def compute_intra_inter_distances(adata, batch_key="batch", label_key="cell_type", agg="median"):
+def compute_intra_inter_distances(adata, batch_key="batch", label_key="cell_type", agg="median",
+                                  max_block_entries=25_000_000):
+    # Distances are computed in row blocks of at most max_block_entries entries
+    # (25M float64 is ~200 MB), so memory does not grow with the size of a group.
     agg_fn = np.median if agg == "median" else np.mean
     nan_agg_fn = np.nanmedian if agg == "median" else np.nanmean
     col_suffix = agg
@@ -103,22 +104,32 @@ def compute_intra_inter_distances(adata, batch_key="batch", label_key="cell_type
     for (ct, _), group_idx in batch_celltype_groups.items():
         pos = adata.obs_names.get_indexer(group_idx)
         X_group = X[pos]
-
-        # Intra: same (cell_type, batch), exclude self via NaN diagonal
-        if len(pos) > 1:
-            D_intra = cdist(X_group, X_group, metric="euclidean")
-            np.fill_diagonal(D_intra, np.nan)
-            obs_df.loc[group_idx, intra_col] = nan_agg_fn(D_intra, axis=1)
-
-        # Inter: same cell_type, different batch
         other_idx = celltype_groups[ct].difference(group_idx)
-        if len(other_idx) > 0:
-            X_other = X[adata.obs_names.get_indexer(other_idx)]
-            obs_df.loc[group_idx, inter_col] = agg_fn(
-                cdist(X_group, X_other, metric="euclidean"), axis=1
-            )
-        else:
-            obs_df.loc[group_idx, inter_col] = obs_df.loc[group_idx, intra_col]
+        X_other = X[adata.obs_names.get_indexer(other_idx)]
+
+        intra = np.zeros(len(pos))
+        inter = np.zeros(len(pos))
+        step = max(1, max_block_entries // max(len(pos), len(other_idx), 1))
+
+        for start in range(0, len(pos), step):
+            rows = slice(start, start + step)
+
+            # Intra: same (cell_type, batch), exclude self via NaN diagonal
+            if len(pos) > 1:
+                D_intra = cdist(X_group[rows], X_group, metric="euclidean")
+                n_rows = D_intra.shape[0]
+                D_intra[np.arange(n_rows), start + np.arange(n_rows)] = np.nan
+                intra[rows] = nan_agg_fn(D_intra, axis=1)
+
+            # Inter: same cell_type, different batch
+            if len(other_idx) > 0:
+                inter[rows] = agg_fn(cdist(X_group[rows], X_other, metric="euclidean"), axis=1)
+
+        if len(other_idx) == 0:
+            inter = intra
+
+        obs_df.loc[group_idx, intra_col] = intra
+        obs_df.loc[group_idx, inter_col] = inter
 
     obs_df["intra_inter_ratio"] = np.where(
         (obs_df[intra_col] == 0) | (obs_df[inter_col] == 0),
