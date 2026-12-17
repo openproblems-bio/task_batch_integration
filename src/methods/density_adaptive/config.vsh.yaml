@@ -9,9 +9,10 @@ name: density_adaptive
 label: Density-Adaptive BBSG
 summary: "Density-adaptive batch-balanced similarity graph with variance-weighted features"
 description: |
-  A batch integration method using variance-weighted PCA, Combat residualization,
-  and a density-adaptive batch-balanced similarity graph (BBSG) that adjusts
-  cross-batch connectivity based on local density patterns.
+  A batch integration method that selects highly variable genes from raw counts
+  and applies variance weighting, ComBat and PCA to log-normalized expression
+  for the embedding. Its density-adaptive batch-balanced similarity graph
+  (BBSG) adjusts cross-batch connectivity based on local density patterns.
 references:
   bibtex:
     - |
@@ -54,6 +55,10 @@ arguments:
     type: double
     default: 0.5
     description: Variance weighting exponent for embedding
+  - name: --n_pcs_emb
+    type: integer
+    default: 100
+    description: Maximum number of principal components in the embedding
 
 resources:
   - type: python_script

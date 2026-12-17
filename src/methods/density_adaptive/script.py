@@ -160,20 +160,45 @@ hv = adata.var['highly_variable'].to_numpy()
 batches = np.asarray(adata.obs['batch'].astype('category').values)
 
 # ============================================================================
-# Embedding construction (variance-weighted PCA + Combat)
+# Embedding construction (variance weighting, ComBat, then PCA)
 # ============================================================================
-print('Build embedding with variance-weighted PCA and Combat', flush=True)
-Xh_emb = adata.X[:, hv]
+print('Build embedding with variance weighting, ComBat, and PCA', flush=True)
+n_top_emb = min(par['n_hvgs'], adata.n_vars)
+try:
+    hv_emb = sc.pp.highly_variable_genes(
+        adata,
+        layer='counts',
+        flavor='seurat_v3',
+        batch_key='batch',
+        n_top_genes=n_top_emb,
+        inplace=False,
+    )['highly_variable'].to_numpy()
+except ValueError as error:
+    print(f"seurat_v3 HVG selection failed ({error}); retrying with flavor=seurat on log-normalized data",
+          file=sys.stderr, flush=True)
+    hv_data = ad.AnnData(X=adata.X.copy(), obs=adata.obs[['batch']].copy())
+    sc.pp.highly_variable_genes(
+        hv_data, flavor='seurat', batch_key='batch',
+        n_top_genes=n_top_emb, inplace=True,
+    )
+    hv_emb = hv_data.var['highly_variable'].to_numpy()
+Xh_emb = adata.X[:, hv_emb]
 Xd_emb = (Xh_emb.toarray() if issparse(Xh_emb) else Xh_emb).astype(np.float32, copy=False)
 var_g_emb = Xd_emb.var(axis=0, ddof=1) + 1e-8
 wv_emb = np.power(var_g_emb, -0.5 * par['alpha_var_emb']).astype(np.float32)
 Xw_emb = Xd_emb * wv_emb
 
 ad_emb = ad.AnnData(Xw_emb, obs=adata.obs[['batch']].copy())
-sc.pp.pca(ad_emb, n_comps=min(60, Xw_emb.shape[1] - 1), random_state=0)
-ad_pc = ad.AnnData(ad_emb.obsm['X_pca'].copy(), obs=adata.obs[['batch']].copy())
-sc.pp.combat(ad_pc, key='batch')
-X_emb = np.asarray(ad_pc.X, dtype=np.float32)
+ad_emb.obs['batch'] = ad_emb.obs['batch'].astype('category').cat.remove_unused_categories()
+if ad_emb.obs['batch'].nunique() > 1:
+    if (ad_emb.obs['batch'].value_counts() < 2).any():
+        raise ValueError('Gene-space ComBat requires at least two cells per batch')
+    sc.pp.combat(ad_emb, key='batch')
+n_pcs_emb = min(par['n_pcs_emb'], Xw_emb.shape[0] - 1, Xw_emb.shape[1] - 1)
+if n_pcs_emb < 1:
+    raise ValueError('PCA requires a positive component count and at least two cells and genes')
+sc.pp.pca(ad_emb, n_comps=n_pcs_emb, random_state=0)
+X_emb = np.asarray(ad_emb.obsm['X_pca'], dtype=np.float32)
 
 # ============================================================================
 # Graph construction (density-adaptive BBSG)
